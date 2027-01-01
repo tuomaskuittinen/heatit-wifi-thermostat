@@ -31,6 +31,32 @@ async def test_faulted_floor_probe_is_unknown(
 
 
 @pytest.mark.parametrize(
+    ("raw", "expected"),
+    [
+        ("Idle", "idle"),
+        ("Heating", "heating"),
+        ("Cooling", "cooling"),
+        ("Defrosting", "unknown"),  # not a state this integration knows
+        (None, "unknown"),
+    ],
+)
+async def test_thermostat_state_is_lowercase(
+    hass: HomeAssistant,
+    mock_device,
+    status: dict[str, Any],
+    raw: str | None,
+    expected: str,
+) -> None:
+    status["state"] = raw
+    mock_device.clear_requests()
+    mock_device.get(f"{HOST}/api/status", json=status)
+    await setup_entry(hass)
+
+    state = hass.states.get(entity_id(hass, "sensor", "thermostat_state"))
+    assert state.state == expected
+
+
+@pytest.mark.parametrize(
     ("key", "value", "expected"),
     [
         ("floorTemperature", 100.0, None),

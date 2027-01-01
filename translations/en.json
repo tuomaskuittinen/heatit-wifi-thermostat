@@ -61,9 +61,9 @@
       "thermostat_state": {
         "name": "Thermostat State",
         "state": {
-          "Idle": "Idle",
-          "Heating": "Heating",
-          "Cooling": "Cooling"
+          "idle": "Idle",
+          "heating": "Heating",
+          "cooling": "Cooling"
         }
       },
       "open_window_time_remaining": {

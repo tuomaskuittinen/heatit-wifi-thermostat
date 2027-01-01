@@ -101,7 +101,7 @@ it; all three temperatures remain available as separate sensors regardless.
 | External Temperature | °C | no |
 | Power Consumption | W | yes |
 | Total Consumption | kWh, works in the Energy dashboard | yes |
-| Thermostat State | Idle / Heating / Cooling | yes |
+| Thermostat State | Idle / Heating / Cooling (states `idle`, `heating`, `cooling`) | yes |
 | Open Window Time Remaining | seconds | no |
 | Firmware Version | | yes |
 | Device Name | the MyHeatit name stored on the device | yes |
@@ -272,6 +272,11 @@ path, where `select.py` and `number.py` shadow the standard library.
 
 ### 1.1.0
 
+- **Breaking:** `Thermostat State` now has the lowercase states `idle`,
+  `heating` and `cooling`, which Home Assistant requires for translated states.
+  It is still displayed as Idle, Heating and Cooling. Update anything that
+  compares the state text. A state the integration does not know shows as
+  unknown.
 - A failed poll is retried once after two seconds before the entities go
   unavailable.
 - A floor or external reading of exactly 100.0 °C is shown as unknown instead

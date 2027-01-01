@@ -78,6 +78,25 @@ async def test_off_has_no_target(
 
 
 @pytest.mark.parametrize(
+    ("device_state", "action"),
+    [("Idle", "idle"), ("Heating", "heating"), ("Cooling", "cooling")],
+)
+async def test_hvac_action_follows_the_device_state(
+    hass: HomeAssistant,
+    mock_device,
+    status: dict[str, Any],
+    device_state: str,
+    action: str,
+) -> None:
+    status["state"] = device_state
+    mock_device.clear_requests()
+    mock_device.get(f"{HOST}/api/status", json=status)
+    await setup_entry(hass)
+
+    assert _state(hass).attributes["hvac_action"] == action
+
+
+@pytest.mark.parametrize(
     ("sensor_mode", "current", "maximum"),
     [
         (1, 21.5, 40.0),  # internal sensor: internal limits

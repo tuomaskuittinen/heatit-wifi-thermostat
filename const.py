@@ -104,7 +104,9 @@ PROBE_TEMPERATURE_KEYS: Final[frozenset[str]] = frozenset(
     {"floorTemperature", "externalTemperature"}
 )
 
-THERMOSTAT_STATES: Final[list[str]] = ["Idle", "Heating", "Cooling"]
+# States of the Thermostat State sensor. The device sends them capitalised
+# ("Idle"); Home Assistant only accepts lowercase keys for translated states.
+THERMOSTAT_STATES: Final[list[str]] = ["idle", "heating", "cooling"]
 
 TEMP_MIN: Final = 5.0
 TEMP_MAX: Final = 40.0

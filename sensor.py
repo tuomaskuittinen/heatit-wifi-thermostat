@@ -68,6 +68,16 @@ def _non_empty(value: Any) -> StateType:
     return text or None
 
 
+def _thermostat_state(status: dict[str, Any]) -> StateType:
+    """The device's state in lowercase.
+
+    Anything but the known states is reported as unknown, because an enum
+    sensor may only hold one of its options.
+    """
+    state = str(status.get("state") or "").lower()
+    return state if state in THERMOSTAT_STATES else None
+
+
 @dataclass(frozen=True, kw_only=True)
 class HeatitSensorEntityDescription(SensorEntityDescription):
     """Describes one Heatit sensor."""
@@ -122,7 +132,7 @@ SENSORS: tuple[HeatitSensorEntityDescription, ...] = (
         translation_key="thermostat_state",
         device_class=SensorDeviceClass.ENUM,
         options=THERMOSTAT_STATES,
-        value_fn=lambda status: status.get("state"),
+        value_fn=_thermostat_state,
     ),
     HeatitSensorEntityDescription(
         key="open_window_time_remaining",

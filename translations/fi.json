@@ -61,9 +61,9 @@
       "thermostat_state": {
         "name": "Termostaatin tila",
         "state": {
-          "Idle": "Toimeton",
-          "Heating": "Lämmitys",
-          "Cooling": "Jäähdytys"
+          "idle": "Toimeton",
+          "heating": "Lämmitys",
+          "cooling": "Jäähdytys"
         }
       },
       "open_window_time_remaining": {
