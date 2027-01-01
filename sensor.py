@@ -26,7 +26,7 @@ from homeassistant.helpers.typing import StateType
 
 from . import HeatitConfigEntry
 from .const import THERMOSTAT_STATES
-from .entity import HeatitEntity
+from .entity import HeatitEntity, read_temperature
 
 
 def _network(status: dict[str, Any]) -> dict[str, Any]:
@@ -90,7 +90,7 @@ SENSORS: tuple[HeatitSensorEntityDescription, ...] = (
         device_class=SensorDeviceClass.TEMPERATURE,
         state_class=SensorStateClass.MEASUREMENT,
         native_unit_of_measurement=UnitOfTemperature.CELSIUS,
-        value_fn=lambda status: status.get("floorTemperature"),
+        value_fn=lambda status: read_temperature(status, "floorTemperature"),
     ),
     HeatitSensorEntityDescription(
         key="external_temperature",
@@ -99,7 +99,7 @@ SENSORS: tuple[HeatitSensorEntityDescription, ...] = (
         state_class=SensorStateClass.MEASUREMENT,
         native_unit_of_measurement=UnitOfTemperature.CELSIUS,
         entity_registry_enabled_default=False,
-        value_fn=lambda status: status.get("externalTemperature"),
+        value_fn=lambda status: read_temperature(status, "externalTemperature"),
     ),
     HeatitSensorEntityDescription(
         key="power_consumption",

@@ -92,6 +92,14 @@ TEMPERATURE_DISPLAY_OPTIONS: Final[dict[bool, str]] = {
     True: "Measured temperature",
 }
 
+# The floor and external inputs are wired NTC probes. Exactly 100.0 is treated
+# as a faulted probe, not a temperature: no floor or room gets there. Not seen
+# on firmware 2.26 so far. The internal sensor is never filtered.
+SENSOR_FAULT_TEMPERATURE: Final = 100.0
+PROBE_TEMPERATURE_KEYS: Final[frozenset[str]] = frozenset(
+    {"floorTemperature", "externalTemperature"}
+)
+
 THERMOSTAT_STATES: Final[list[str]] = ["Idle", "Heating", "Cooling"]
 
 TEMP_MIN: Final = 5.0

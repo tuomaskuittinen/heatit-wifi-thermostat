@@ -111,6 +111,10 @@ it; all three temperatures remain available as separate sensors regardless.
 | IP Address | | no |
 | MAC Address | | no |
 
+A floor or external reading of exactly 100.0 °C is treated as a faulted probe
+and shown as unknown, in these sensors and as the climate entity's current
+temperature.
+
 ### Binary sensor
 
 | Entity | Value | Enabled |
@@ -253,6 +257,8 @@ their literal text.
 
 - A failed poll is retried once after two seconds before the entities go
   unavailable.
+- A floor or external reading of exactly 100.0 °C is shown as unknown instead
+  of as a temperature.
 
 ### 1.0.1
 

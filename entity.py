@@ -13,11 +13,26 @@ from homeassistant.helpers.device_registry import (
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .api import HeatitApiError
-from .const import CONF_HOST, DOMAIN, MANUFACTURER, MODEL
+from .const import (
+    CONF_HOST,
+    DOMAIN,
+    MANUFACTURER,
+    MODEL,
+    PROBE_TEMPERATURE_KEYS,
+    SENSOR_FAULT_TEMPERATURE,
+)
 from .coordinator import HeatitCoordinator
 
 if TYPE_CHECKING:
     from . import HeatitConfigEntry
+
+
+def read_temperature(status: dict[str, Any], key: str) -> float | None:
+    """Temperature field `key`, or None when a wired probe reports its fault value."""
+    value = status.get(key)
+    if key in PROBE_TEMPERATURE_KEYS and value == SENSOR_FAULT_TEMPERATURE:
+        return None
+    return value
 
 
 class HeatitEntity(CoordinatorEntity[HeatitCoordinator]):

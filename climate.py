@@ -32,7 +32,7 @@ from .const import (
     TEMP_STEP,
     TEMPERATURE_KEY_BY_SENSOR_MODE,
 )
-from .entity import HeatitEntity
+from .entity import HeatitEntity, read_temperature
 
 # ECO is a fourth operating mode on the device, not a fourth HVAC mode, so it is
 # exposed as a preset over HEAT. Mapping it onto an unrelated HVACMode would
@@ -116,7 +116,7 @@ class HeatitThermostat(HeatitEntity, ClimateEntity):
         key = TEMPERATURE_KEY_BY_SENSOR_MODE.get(
             self._sensor_mode, "internalTemperature"
         )
-        return self._status.get(key)
+        return read_temperature(self._status, key)
 
     @property
     def native_target_temperature(self) -> float | None:
