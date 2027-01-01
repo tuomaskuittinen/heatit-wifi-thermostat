@@ -171,8 +171,9 @@ thermostat can take up to a minute to appear in Home Assistant. Changes made
 that value is held for up to 30 seconds because `/api/status` keeps serving the
 previous one for several seconds afterwards.
 
-If the thermostat becomes unreachable all of its entities go unavailable
-together, and recover on the next successful poll. A write that fails raises an
+A poll that fails is retried once after two seconds, so a single lost request
+does not show. If the thermostat stays unreachable all of its entities go
+unavailable together, and recover on the next successful poll. A write that fails raises an
 error naming the device rather than failing silently.
 
 **Download diagnostics** on the device page dumps the full device response with
@@ -247,6 +248,11 @@ resistance) stay in English in every language, because automations pick them by
 their literal text.
 
 ## Changelog
+
+### 1.1.0
+
+- A failed poll is retried once after two seconds before the entities go
+  unavailable.
 
 ### 1.0.1
 

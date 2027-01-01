@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import logging
 import time
 from datetime import timedelta
@@ -25,6 +26,11 @@ _LOGGER = logging.getLogger(__name__)
 # generous TTL costs nothing in the normal case - it only bounds how long a
 # write the device silently ignored stays visible.
 PENDING_WRITE_TTL = 30.0
+
+# A single lost request should not blink every entity to unavailable for a whole
+# poll interval. One retry keeps the worst case (timeout, pause, timeout) well
+# inside the default interval.
+POLL_RETRY_DELAY = 2.0
 
 # Parameters that are written flat but reported nested under parameters.OWD.
 _OWD_PARAMETERS = frozenset({"openWindowDetection"})
@@ -50,7 +56,7 @@ class HeatitCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     async def _async_update_data(self) -> dict[str, Any]:
         """Poll the thermostat."""
         try:
-            data = await self.api.get_status()
+            data = await self._async_get_status()
         except HeatitApiError as err:
             raise UpdateFailed(str(err)) from err
 
@@ -59,6 +65,25 @@ class HeatitCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
         self._reconcile_pending(data)
         return data
+
+    async def _async_get_status(self) -> dict[str, Any]:
+        """Read the status, retrying once after a short pause.
+
+        Not during setup: there a failure raises ConfigEntryNotReady and Home
+        Assistant retries with its own backoff, so waiting here would only slow
+        the start down when a thermostat is really offline.
+        """
+        try:
+            return await self.api.get_status()
+        except HeatitApiError as err:
+            if self.data is None:
+                raise
+            _LOGGER.debug(
+                "%s: poll failed (%s), retrying in %s s",
+                self.name, err, POLL_RETRY_DELAY,
+            )
+        await asyncio.sleep(POLL_RETRY_DELAY)
+        return await self.api.get_status()
 
     @staticmethod
     def _container(parameters: dict[str, Any], key: str) -> dict[str, Any] | None:
