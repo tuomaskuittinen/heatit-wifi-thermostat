@@ -113,7 +113,9 @@ it; all three temperatures remain available as separate sensors regardless.
 
 A floor or external reading of exactly 100.0 °C is treated as a faulted probe
 and shown as unknown, in these sensors and as the climate entity's current
-temperature.
+temperature. On firmware 2.26 an external input with no sensor connected reads
+exactly 5.0 °C; that is also a possible real temperature, so it is shown as it
+is.
 
 ### Binary sensor
 
