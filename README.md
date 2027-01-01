@@ -21,7 +21,7 @@ Developed and tested against firmware **2.26**. Other versions should work but
 are untested; the same 42 entities are always created, and any the firmware does
 not report simply stay empty.
 
-Requires Home Assistant **2026.9** or newer, and the thermostat reachable on
+Requires Home Assistant **2026.11** or newer, and the thermostat reachable on
 your local network.
 
 > Not to be confused with Home Assistant's official **Heatit** integration,
