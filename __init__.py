@@ -19,8 +19,10 @@ from .const import (
     ATTR_CONFIRM,
     CONF_HOST,
     CONF_NAME,
+    CONF_SCAN_INTERVAL,
     CONFIRM_PHRASE,
     DOMAIN,
+    SCAN_INTERVAL_SECONDS,
     SERVICE_FACTORY_RESET,
 )
 from .coordinator import HeatitCoordinator
@@ -65,7 +67,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: HeatitConfigEntry) -> bo
     name = entry.data.get(CONF_NAME) or entry.title
 
     api = HeatitThermostatAPI(host, async_get_clientsession(hass))
-    coordinator = HeatitCoordinator(hass, api, name)
+    scan_interval = entry.options.get(CONF_SCAN_INTERVAL, SCAN_INTERVAL_SECONDS)
+    coordinator = HeatitCoordinator(hass, api, name, scan_interval)
 
     # Raises ConfigEntryNotReady on failure, so HA retries with backoff rather
     # than the entry failing outright when several devices start at once.
@@ -93,7 +96,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: HeatitConfigEntry) -> b
 
 
 async def _async_reload_entry(hass: HomeAssistant, entry: HeatitConfigEntry) -> None:
-    """Reload when the entry is reconfigured."""
+    """Reload when the entry is reconfigured or its options change."""
     await hass.config_entries.async_reload(entry.entry_id)
 
 

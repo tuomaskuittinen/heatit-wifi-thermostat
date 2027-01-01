@@ -13,7 +13,11 @@ DOMAIN: Final = "heatit_wifi_thermostat"
 CONF_HOST: Final = "host"
 CONF_NAME: Final = "name"
 
+CONF_SCAN_INTERVAL: Final = "scan_interval"
+
 SCAN_INTERVAL_SECONDS: Final = 60
+SCAN_INTERVAL_MIN_SECONDS: Final = 15
+SCAN_INTERVAL_MAX_SECONDS: Final = 3600
 API_TIMEOUT: Final = 10
 
 MANUFACTURER: Final = "Heatit"

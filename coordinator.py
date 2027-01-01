@@ -40,14 +40,18 @@ class HeatitCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     """Fetch `/api/status` on an interval and share it with every platform."""
 
     def __init__(
-        self, hass: HomeAssistant, api: HeatitThermostatAPI, name: str
+        self,
+        hass: HomeAssistant,
+        api: HeatitThermostatAPI,
+        name: str,
+        scan_interval: int = SCAN_INTERVAL_SECONDS,
     ) -> None:
         """Set up the coordinator for one device."""
         super().__init__(
             hass,
             _LOGGER,
             name=f"{DOMAIN} {name}",
-            update_interval=timedelta(seconds=SCAN_INTERVAL_SECONDS),
+            update_interval=timedelta(seconds=scan_interval),
         )
         self.api = api
         # parameter -> (confirmed value, monotonic expiry)

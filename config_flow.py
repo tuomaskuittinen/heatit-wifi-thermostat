@@ -7,11 +7,27 @@ from typing import Any
 
 import voluptuous as vol
 
-from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
+from homeassistant.config_entries import (
+    ConfigEntry,
+    ConfigFlow,
+    ConfigFlowResult,
+    OptionsFlow,
+)
+from homeassistant.const import UnitOfTime
+from homeassistant.core import callback
+from homeassistant.helpers import selector
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .api import HeatitApiError, HeatitThermostatAPI
-from .const import CONF_HOST, CONF_NAME, DOMAIN
+from .const import (
+    CONF_HOST,
+    CONF_NAME,
+    CONF_SCAN_INTERVAL,
+    DOMAIN,
+    SCAN_INTERVAL_MAX_SECONDS,
+    SCAN_INTERVAL_MIN_SECONDS,
+    SCAN_INTERVAL_SECONDS,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -19,6 +35,23 @@ STEP_USER_DATA_SCHEMA = vol.Schema(
     {
         vol.Required(CONF_HOST): str,
         vol.Optional(CONF_NAME, default=""): str,
+    }
+)
+
+OPTIONS_SCHEMA = vol.Schema(
+    {
+        vol.Required(CONF_SCAN_INTERVAL, default=SCAN_INTERVAL_SECONDS): vol.All(
+            selector.NumberSelector(
+                selector.NumberSelectorConfig(
+                    min=SCAN_INTERVAL_MIN_SECONDS,
+                    max=SCAN_INTERVAL_MAX_SECONDS,
+                    step=1,
+                    unit_of_measurement=UnitOfTime.SECONDS,
+                    mode=selector.NumberSelectorMode.BOX,
+                )
+            ),
+            vol.Coerce(int),
+        ),
     }
 )
 
@@ -39,6 +72,12 @@ class HeatitWiFiThermostatConfigFlow(ConfigFlow, domain=DOMAIN):
     """Handle the config flow for a single thermostat."""
 
     VERSION = 1
+
+    @staticmethod
+    @callback
+    def async_get_options_flow(config_entry: ConfigEntry) -> HeatitOptionsFlow:
+        """Offer the poll interval under Configure."""
+        return HeatitOptionsFlow()
 
     async def _async_probe(self, host: str) -> dict[str, Any]:
         """Contact the thermostat and return its status document."""
@@ -133,4 +172,25 @@ class HeatitWiFiThermostatConfigFlow(ConfigFlow, domain=DOMAIN):
                 },
             ),
             errors=errors,
+        )
+
+
+class HeatitOptionsFlow(OptionsFlow):
+    """Options for one thermostat: how often it is polled.
+
+    Saving reloads the entry through the update listener in __init__.
+    """
+
+    async def async_step_init(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Ask for the poll interval."""
+        if user_input is not None:
+            return self.async_create_entry(data=user_input)
+
+        return self.async_show_form(
+            step_id="init",
+            data_schema=self.add_suggested_values_to_schema(
+                OPTIONS_SCHEMA, self.config_entry.options
+            ),
         )

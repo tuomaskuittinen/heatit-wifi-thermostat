@@ -169,8 +169,10 @@ temperature.
 
 ### Polling and availability
 
-The thermostat is polled once a minute, so a change made at the physical
-thermostat can take up to a minute to appear in Home Assistant. Changes made
+The thermostat is polled once a minute by default, so a change made at the
+physical thermostat can take up to a minute to appear in Home Assistant. The
+interval is set per thermostat under **Configure** on its integration entry,
+from 15 to 3600 seconds. Changes made
 *from* Home Assistant appear immediately: the device confirms each write, and
 that value is held for up to 30 seconds because `/api/status` keeps serving the
 previous one for several seconds afterwards.
@@ -259,6 +261,7 @@ their literal text.
   unavailable.
 - A floor or external reading of exactly 100.0 °C is shown as unknown instead
   of as a temperature.
+- The poll interval can be set per thermostat, 15 to 3600 seconds (default 60).
 
 ### 1.0.1
 

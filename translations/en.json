@@ -28,6 +28,19 @@
       "reconfigure_successful": "Thermostat updated."
     }
   },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Heatit WiFi6 thermostat options",
+        "data": {
+          "scan_interval": "Poll interval"
+        },
+        "data_description": {
+          "scan_interval": "How often the thermostat is read, 15 to 3600 seconds. The default is 60."
+        }
+      }
+    }
+  },
   "entity": {
     "sensor": {
       "internal_temperature": {

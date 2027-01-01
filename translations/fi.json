@@ -28,6 +28,19 @@
       "reconfigure_successful": "Termostaatin tiedot päivitettiin."
     }
   },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Heatit WiFi6 -termostaatin asetukset",
+        "data": {
+          "scan_interval": "Kyselyväli"
+        },
+        "data_description": {
+          "scan_interval": "Kuinka usein termostaatti luetaan, 15-3600 sekuntia. Oletus on 60."
+        }
+      }
+    }
+  },
   "entity": {
     "sensor": {
       "internal_temperature": {
