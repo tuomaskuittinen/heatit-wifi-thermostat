@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from homeassistant.components.climate import (
+    ATTR_HVAC_MODE,
     PRESET_ECO,
     PRESET_NONE,
     ClimateEntity,
@@ -14,6 +15,7 @@ from homeassistant.components.climate import (
 )
 from homeassistant.const import ATTR_TEMPERATURE, UnitOfTemperature
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from . import HeatitConfigEntry
@@ -67,7 +69,7 @@ class HeatitThermostat(HeatitEntity, ClimateEntity):
     """The thermostat itself."""
 
     _attr_name = None  # takes the device name
-    _attr_temperature_unit = UnitOfTemperature.CELSIUS
+    _attr_native_temperature_unit = UnitOfTemperature.CELSIUS
     _attr_target_temperature_step = TEMP_STEP
     _attr_precision = 0.1
     _attr_hvac_modes = [HVACMode.OFF, HVACMode.HEAT, HVACMode.COOL]
@@ -109,7 +111,7 @@ class HeatitThermostat(HeatitEntity, ClimateEntity):
         return PRESET_ECO if self._operating_mode == OPERATING_MODE_ECO else PRESET_NONE
 
     @property
-    def current_temperature(self) -> float | None:
+    def native_current_temperature(self) -> float | None:
         """Temperature from whichever sensor the current sensor mode regulates on."""
         key = TEMPERATURE_KEY_BY_SENSOR_MODE.get(
             self._sensor_mode, "internalTemperature"
@@ -117,7 +119,7 @@ class HeatitThermostat(HeatitEntity, ClimateEntity):
         return self._status.get(key)
 
     @property
-    def target_temperature(self) -> float | None:
+    def native_target_temperature(self) -> float | None:
         """Setpoint for the current operating mode. None when the device is off."""
         parameter = SETPOINT_BY_OPERATING_MODE.get(self._operating_mode)
         if parameter is None:
@@ -148,17 +150,28 @@ class HeatitThermostat(HeatitEntity, ClimateEntity):
         return self._limit("Maximum", TEMP_MAX)
 
     async def async_set_temperature(self, **kwargs: Any) -> None:
-        """Write the setpoint belonging to the current operating mode."""
+        """Write the setpoint, and the operating mode when one is given with it."""
         if (temperature := kwargs.get(ATTR_TEMPERATURE)) is None:
             return
 
-        parameter = SETPOINT_BY_OPERATING_MODE.get(self._operating_mode)
+        values: dict[str, Any] = {}
+        operating_mode = self._operating_mode
+        if (hvac_mode := kwargs.get(ATTR_HVAC_MODE)) is not None:
+            if hvac_mode not in HVAC_MODE_TO_OPERATING_MODE:
+                raise ServiceValidationError(
+                    f"{self.device_name} does not support HVAC mode {hvac_mode}"
+                )
+            operating_mode = HVAC_MODE_TO_OPERATING_MODE[hvac_mode]
+            values["operatingMode"] = operating_mode
+
+        parameter = SETPOINT_BY_OPERATING_MODE.get(operating_mode)
         if parameter is None:
             # Off has no setpoint. Set the heating setpoint so the value is not
             # silently dropped when the user turns the thermostat back on.
             parameter = SETPOINT_BY_OPERATING_MODE[OPERATING_MODE_HEAT]
 
-        await self.async_write_parameters({parameter: float(temperature)})
+        values[parameter] = float(temperature)
+        await self.async_write_parameters(values)
 
     async def async_set_hvac_mode(self, hvac_mode: HVACMode) -> None:
         """Switch between off, heating and cooling."""

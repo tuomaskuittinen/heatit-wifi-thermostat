@@ -30,15 +30,14 @@ your local network.
 
 ## Installation
 
-### HACS
+Requires Home Assistant 2026.11 or newer. On an older version, use release 1.0.0.
 
-1. Make sure [HACS](https://hacs.xyz/) is installed.
-2. Open **HACS** in Home Assistant.
-3. Click the three dots in the top right and choose **Custom repositories**.
-4. Paste `https://github.com/tuomaskuittinen/heatit-wifi-thermostat`, set the
-   type to **Integration**, and click **Add**.
-5. Search for **Heatit WiFi6 Thermostat** and download it.
-6. Restart Home Assistant.
+### Marketplace
+
+1. Open **Settings > Marketplace** in Home Assistant.
+2. Choose **Add from link** and paste
+   `https://github.com/tuomaskuittinen/heatit-wifi-thermostat`.
+3. Install **Heatit WiFi6 Thermostat**.
 
 ### Manual
 
@@ -82,6 +81,9 @@ and diagnostic entities are tagged as such, so they stay off your dashboards.
 
 `climate.<name>` — off / heat / cool, with an **eco** preset for the device's
 fourth operating mode. `hvac_action` reflects the device's own relay state.
+
+`climate.set_temperature` accepts an `hvac_mode` together with the temperature, so
+one call can switch a thermostat on and set its setpoint.
 
 **The current temperature follows Sensor Mode.** In floor sensor mode the card
 shows the floor reading, in internal mode the internal one, in either external
@@ -245,6 +247,14 @@ resistance) stay in English in every language, because automations pick them by
 their literal text.
 
 ## Changelog
+
+### 1.0.1
+
+- `climate.set_temperature` now applies an `hvac_mode` given with the
+  temperature. It was ignored before, so a thermostat that was off stayed off.
+- Uses the native temperature attributes of the climate entity. The old names
+  stop working in Home Assistant 2027.11.
+- Requires Home Assistant 2026.11 or newer.
 
 ### 1.0.0
 

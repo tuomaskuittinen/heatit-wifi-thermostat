@@ -1,7 +1,7 @@
 {
   "domain": "heatit_wifi_thermostat",
   "name": "Heatit WiFi6 Thermostat",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "documentation": "https://github.com/tuomaskuittinen/heatit-wifi-thermostat",
   "issue_tracker": "https://github.com/tuomaskuittinen/heatit-wifi-thermostat/issues",
   "codeowners": ["@tuomaskuittinen"],
