@@ -1,0 +1,30 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  pytest:
+    name: pytest
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: custom_components/heatit_wifi_thermostat
+    steps:
+      # The repository root is the integration folder itself, so check it out
+      # where Home Assistant expects to find it.
+      - uses: actions/checkout@v7
+        with:
+          path: custom_components/heatit_wifi_thermostat
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - name: Install test dependencies
+        run: pip install -r requirements_test.txt
+      # Not "python -m pytest": that puts this folder on the import path,
+      # where select.py and number.py shadow the standard library.
+      - name: Run tests
+        run: pytest -q

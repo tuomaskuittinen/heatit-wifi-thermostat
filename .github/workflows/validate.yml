@@ -1,0 +1,19 @@
+name: Validate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  hassfest:
+    name: hassfest
+    runs-on: ubuntu-latest
+    steps:
+      # The repository root is the integration folder itself, so check it out
+      # where Home Assistant expects to find it.
+      - uses: actions/checkout@v7
+        with:
+          path: custom_components/heatit_wifi_thermostat
+      - uses: home-assistant/actions/hassfest@master

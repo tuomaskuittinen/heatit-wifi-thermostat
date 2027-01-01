@@ -1,0 +1,4 @@
+# Home Assistant's own test package; each release installs the matching Home
+# Assistant. The bluetooth extra pins the habluetooth version that the shared
+# fixtures patch, which every test needs even though nothing here uses Bluetooth.
+pytest-homeassistant[bluetooth]

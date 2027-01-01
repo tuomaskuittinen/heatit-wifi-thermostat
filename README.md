@@ -253,6 +253,21 @@ Select option values (sensor mode, regulation mode, temperature display, sensor
 resistance) stay in English in every language, because automations pick them by
 their literal text.
 
+## Development
+
+The tests use Home Assistant's own `pytest-homeassistant` package. It does not
+run on Windows, so use WSL or a Linux container there. The repository root is
+the integration folder itself, so the checkout has to sit at
+`<dir>/custom_components/heatit_wifi_thermostat`:
+
+```shell
+pip install -r requirements_test.txt
+pytest
+```
+
+Run `pytest`, not `python -m pytest`: the latter puts this folder on the import
+path, where `select.py` and `number.py` shadow the standard library.
+
 ## Changelog
 
 ### 1.1.0
